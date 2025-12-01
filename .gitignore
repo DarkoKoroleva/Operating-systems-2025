@@ -2,6 +2,9 @@
 *.d
 
 cmake-build-debug
+*/build
+
+.idea
 
 # Compiled Object files
 *.slo
