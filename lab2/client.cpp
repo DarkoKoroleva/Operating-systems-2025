@@ -16,14 +16,13 @@
 #endif
 
 int main(int argc, char* argv[]) {
-    if (argc != 4) {
-        std::cerr << "Использование: " << argv[0] << " <host_pid> <n_goats> <mq|fifo|sock>" << std::endl;
+    if (argc != 3) {
+        std::cerr << "Использование: " << argv[0] << " <host_pid> <n_goats>" << std::endl;
         return 1;
     }
 
     pid_t host_pid = std::stoi(argv[1]);
     int n_goats = std::stoi(argv[2]);
-    std::string conn_type = argv[3];
 
     if (n_goats <= 0) {
         std::cerr << "Количество козлят должно быть положительным" << std::endl;
@@ -35,7 +34,6 @@ int main(int argc, char* argv[]) {
     std::cout << "=== КЛИЕНТ (КОЗЛЯТА) ===" << std::endl;
     std::cout << "PID хоста: " << host_pid << std::endl;
     std::cout << "Количество козлят: " << n_goats << std::endl;
-    std::cout << "Тип соединения: " << conn_type << std::endl;
 
     // Отправляем сигнал хосту
     std::cout << "Отправляю сигнал хосту..." << std::endl;
@@ -50,25 +48,13 @@ int main(int argc, char* argv[]) {
     Conn* conn = nullptr;
     try {
         #ifdef CLIENT_USE_mq
-        if (conn_type == "mq") {
-            std::cout << "DEBUG: Creating ConnMQ object" << std::endl;
-            conn = new ConnMQ(std::to_string(host_pid), false);
-            std::cout << "DEBUG: ConnMQ object created at " << conn << std::endl;
-        } else {
-            throw std::runtime_error("This build supports only mq");
-        }
+        std::cout << "DEBUG: Creating ConnMQ object" << std::endl;
+        conn = new ConnMQ(std::to_string(host_pid), false);
+        std::cout << "DEBUG: ConnMQ object created at " << conn << std::endl;
         #elif defined(CLIENT_USE_fifo)
-        if (conn_type == "fifo") {
-            conn = new ConnFifo(std::to_string(host_pid), false);
-        } else {
-            throw std::runtime_error("This build supports only fifo");
-        }
+        conn = new ConnFifo(std::to_string(host_pid), false);
         #elif defined(CLIENT_USE_sock)
-        if (conn_type == "sock") {
-            conn = new ConnSock(std::to_string(host_pid), false);
-        } else {
-            throw std::runtime_error("This build supports only sock");
-        }
+        conn = new ConnSock(std::to_string(host_pid), false);
         #endif
     } catch (const std::exception& e) {
         std::cerr << "Ошибка подключения: " << e.what() << std::endl;

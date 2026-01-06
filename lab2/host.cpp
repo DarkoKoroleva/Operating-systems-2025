@@ -50,13 +50,12 @@ int get_wolf_number(int timeout_sec) {
 }
 
 int main(int argc, char* argv[]) {
-    if (argc != 3) {
-        std::cerr << "Использование: " << argv[0] << " <n_goats> <mq|fifo|sock>" << std::endl;
+    if (argc != 2) {
+        std::cerr << "Использование: " << argv[0] << " <n_goats>" << std::endl;
         return 1;
     }
 
     int n_goats = std::stoi(argv[1]);
-    std::string conn_type = argv[2];
 
     if (n_goats <= 0) {
         std::cerr << "Количество козлят должно быть положительным" << std::endl;
@@ -75,7 +74,6 @@ int main(int argc, char* argv[]) {
     std::cout << "=== ХОСТ (ВОЛК) ===" << std::endl;
     std::cout << "PID: " << getpid() << std::endl;
     std::cout << "Количество козлят: " << n_goats << std::endl;
-    std::cout << "Тип соединения: " << conn_type << std::endl;
     std::cout << "Ожидание сигнала SIGUSR1 от клиента..." << std::endl;
 
     // Ждем сигнала от клиента
@@ -89,25 +87,13 @@ int main(int argc, char* argv[]) {
     Conn* conn = nullptr;
     try {
         #ifdef USE_mq
-        if (conn_type == "mq") {
-            std::cout << "DEBUG: Creating ConnMQ HOST" << std::endl;
-            conn = new ConnMQ(std::to_string(getpid()), true);
-            std::cout << "DEBUG: Created ConnMQ HOST" << std::endl;
-        } else {
-            throw std::runtime_error("This build supports only mq");
-        }
+        std::cout << "DEBUG: Creating ConnMQ HOST" << std::endl;
+        conn = new ConnMQ(std::to_string(getpid()), true);
+        std::cout << "DEBUG: Created ConnMQ HOST" << std::endl;
         #elif defined(USE_fifo)
-        if (conn_type == "fifo") {
-            conn = new ConnFifo(std::to_string(getpid()), true);
-        } else {
-            throw std::runtime_error("This build supports only fifo");
-        }
+        conn = new ConnFifo(std::to_string(getpid()), true);
         #elif defined(USE_sock)
-        if (conn_type == "sock") {
-            conn = new ConnSock(std::to_string(getpid()), true);
-        } else {
-            throw std::runtime_error("This build supports only sock");
-        }
+        conn = new ConnSock(std::to_string(getpid()), true);
         #endif
 
         if (!conn->waitForConnection()) {
